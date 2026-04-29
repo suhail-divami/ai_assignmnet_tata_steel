@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSL-CAPEX-2024-Q3 / VAR-047 — Board Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ============================================================
+       TOKENS — pigment layer (raw values) + intent layer (semantic)
+       Color rules:
+         brass = decision / action       (primary, dominant)
+         steel = trust / system / brand  (secondary, supporting)
+         ember = variance / disruption   (warn, sparing)
+       ============================================================ */
+    :root {
+      /* —— surfaces —— */
+      --plate:        #0E0C0A;
+      --plate-lift:   #14110D;
+      --plate-deep:   #080705;
+      --plate-glass:  rgba(14, 12, 10, 0.72);
+
+      /* —— text (warm-neutral; ink-3 brightened to clear WCAG AA on plate) —— */
+      --ink:          #EDE8DD;   /*  ~14:1  */
+      --ink-2:        #B8B0A1;   /*  ~7.8:1 */
+      --ink-3:        #8A8275;   /*  ~5.0:1 — AA pass for body/labels */
+      --ink-4:        #5C5448;   /*  ~2.4:1 — decorative non-text only */
+
+      /* —— rules —— */
+      --rule-1:       rgba(237, 232, 221, 0.06);
+      --rule-2:       rgba(237, 232, 221, 0.12);
+      --rule-3:       rgba(237, 232, 221, 0.22);
+
+      /* —— ember (variance / disruption) —— */
+      --ember:        #C44434;
+      --ember-soft:   #8E3A2D;
+      --ember-glow:   rgba(196, 68, 52, 0.45);
+
+      /* —— brass (decision / action) — full scale + gradient stops —— */
+      --brass-100:    #D4B26B;
+      --brass-200:    #C9A864;
+      --brass:        #B8985A;
+      --brass-400:    #A88747;
+      --brass-500:    #8A7038;
+      --brass-soft:   #6D5A36;
+      --brass-fill:        linear-gradient(180deg, var(--brass-200) 0%, var(--brass) 50%, var(--brass-400) 100%);
+      --brass-fill-hover:  linear-gradient(180deg, var(--brass-100) 0%, #C09F60 50%, #B0904E 100%);
+      --brass-fill-active: linear-gradient(180deg, var(--brass) 0%, var(--brass-400) 50%, var(--brass-500) 100%);
+
+      /* —— steel (Tata blue — trust / system / brand) — supporting role only —— */
+      --steel:        #4A7FB5;   /*  ~4.7:1 — AA pass */
+      --steel-soft:   #2E5680;
+      --steel-glow:   rgba(74, 127, 181, 0.32);
+
+      /* —— intent aliases (use these in new component styles) —— */
+      --primary-accent:    var(--brass);
+      --secondary-accent:  var(--steel);
+      --accent-warn:       var(--ember);
+      --text-primary:      var(--ink);
+      --text-secondary:    var(--ink-2);
+      --text-muted:        var(--ink-3);
+      --text-faint:        var(--ink-4);
+      --bg-base:           var(--plate);
+      --bg-elevated:       var(--plate-lift);
+      --bg-deep:           var(--plate-deep);
+
+      /* —— type families —— */
+      --serif:    "Instrument Serif", "GT Sectra", Georgia, serif;
+      --sans:     "Inter", -apple-system, "Helvetica Neue", sans-serif;
+      --mono:     "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+
+      /* —— spacing (4pt base, 8pt rhythm at major steps) —— */
+      --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+      --s-5: 20px; --s-6: 24px; --s-7: 28px; --s-8: 32px;
+      --s-10: 40px; --s-12: 48px; --s-14: 56px; --s-16: 64px;
+      --s-18: 72px; --s-20: 80px;
+
+      --gutter:    clamp(32px, 4vw, 64px);
+      --nav-h:     76px;
+      --act-h:     80px;
+
+      --ease-doc:   cubic-bezier(0.22, 0.61, 0.36, 1);
+      --ease-page:  cubic-bezier(0.65, 0, 0.35, 1);
+
+      /* —— focus ring (consistent across all interactive elements) —— */
+      --focus-ring:   0 0 0 2px var(--plate-deep), 0 0 0 3px var(--brass-soft);
+      --focus-ring-steel: 0 0 0 2px var(--plate-deep), 0 0 0 3px var(--steel-soft);
+    }
+
+    /* ============================================================
+       RESET
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--plate);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    ul, ol { list-style: none; }
+
+    /* ============================================================
+       AMBIENT
+       ============================================================ */
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .ambient__vignette {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 38%, rgba(184, 152, 90, 0.045) 0%, transparent 60%),
+        radial-gradient(ellipse 100% 80% at 50% 50%, transparent 30%, rgba(0,0,0,0.45) 100%);
+    }
+    .ambient__grain {
+      position: absolute; inset: 0;
+      opacity: 0.03; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.86  0 0 0 0.65 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    }
+
+    /* ============================================================
+       APP NAV — sticky, glass, two-line left + two-line right
+       ============================================================ */
+    .app-nav {
+      position: sticky; top: 0; z-index: 60;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--s-8);
+      height: var(--nav-h);
+      padding: 0 var(--gutter);
+      background: var(--plate-glass);
+      backdrop-filter: saturate(140%) blur(18px);
+      -webkit-backdrop-filter: saturate(140%) blur(18px);
+      border-bottom: 1px solid var(--rule-2);
+    }
+    .nav-id {
+      display: flex;
+      align-items: center;
+      gap: var(--s-4);
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      padding-right: var(--s-4);
+      border-right: 1px solid var(--rule-2);
+      color: var(--steel);
+    }
+    .brand-mark__logo {
+      height: 18px;
+      width: auto;
+      display: block;
+    }
+    .nav-id__stack {
+      display: grid;
+      gap: 4px;
+      font-family: var(--mono);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .nav-id__top {
+      font-size: 11px; color: var(--ink);
+    }
+    .nav-id__top strong { font-weight: 500; }
+    .nav-id__top .sep { color: var(--ink-4); margin: 0 6px; }
+    .nav-id__sub {
+      font-size: 9.5px;
+      letter-spacing: 0.32em;
+      color: var(--brass);
+    }
+    .nav-id__sub::before {
+      content: "◆"; color: var(--brass-soft);
+      font-size: 7px; margin-right: 6px;
+    }
+
+    .nav-center { position: relative; justify-self: center; }
+    .doc-switch {
+      display: inline-flex;
+      border: 1px solid var(--rule-2);
+      border-radius: 1px; overflow: hidden;
+      transition: opacity 360ms var(--ease-doc), transform 360ms var(--ease-doc);
+    }
+    .doc-switch button {
+      padding: 8px 18px;
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.22em; color: var(--ink-3);
+      transition: color 240ms var(--ease-doc), background 240ms var(--ease-doc);
+    }
+    .doc-switch button + button { border-left: 1px solid var(--rule-2); }
+    .doc-switch button:hover { color: var(--ink-2); }
+    .doc-switch button:focus-visible {
+      outline: none;
+      color: var(--ink);
+      background: rgba(237, 232, 221, 0.06);
+      box-shadow: var(--focus-ring);
+      position: relative; z-index: 1;
+    }
+    .doc-switch button.is-active {
+      color: var(--ink);
+      background: rgba(237, 232, 221, 0.05);
+      box-shadow: inset 0 -1px 0 var(--ink-2);
+    }
+    .defense-marker {
+      position: absolute; inset: 0;
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--s-3);
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.28em; color: var(--brass);
+      text-transform: uppercase;
+      opacity: 0; pointer-events: none;
+      transition: opacity 360ms var(--ease-doc) 480ms;
+      white-space: nowrap;
+    }
+    .defense-marker::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--brass);
+      box-shadow: 0 0 8px var(--brass-soft);
+    }
+    body.is-flipped .doc-switch     { opacity: 0; pointer-events: none; transform: scale(0.96); }
+    body.is-flipped .defense-marker { opacity: 1; }
+
+    .nav-time {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-4);
+      font-family: var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .nav-time__cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-time__icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .nav-time__cell--review .nav-time__icon { color: var(--ember); }
+    .nav-time__cell--clock  .nav-time__icon { color: var(--brass); transition: filter 600ms var(--ease-doc); }
+
+    .nav-time__review-text {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      color: var(--ember);
+      white-space: nowrap;
+    }
+    .nav-time__sep { color: var(--ember-soft); }
+
+    .nav-time__divider {
+      width: 1px;
+      height: 28px;
+      background: var(--rule-3);
+    }
+
+    .nav-time__time-stack {
+      display: grid;
+      gap: 2px;
+      text-align: left;
+    }
+    .nav-time__time {
+      font-size: 12.5px;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+      font-feature-settings: "tnum" 1;
+      font-weight: 400;
+    }
+    .nav-time__date {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--ink-3);
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* ============================================================
+       DOSSIER — single-viewport on desktop, scrolls below 1100px
+       ============================================================ */
+    .dossier {
+      position: relative; z-index: 1;
+      perspective: 2400px;
+      transform-style: preserve-3d;
+      min-height: calc(100vh - var(--nav-h) - var(--act-h));
+    }
+    .dossier__inner {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 980ms var(--ease-page);
+    }
+    body.is-flipped .dossier__inner { transform: rotateY(180deg); }
+    .page {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      width: 100%;
+      padding: var(--s-8) var(--gutter) var(--s-10);
+    }
+    .page--back {
+      position: absolute; top: 0; left: 0; right: 0;
+      transform: rotateY(180deg);
+      min-height: 100%;
+    }
+
+    /* ============================================================
+       KPI BAND — full-width, metric + seamless pipeline
+       ============================================================ */
+    .kpi-band {
+      display: grid;
+      grid-template-rows: auto auto auto;
+      gap: var(--s-3);
+      padding-bottom: var(--s-10);
+      border-bottom: 1px solid var(--rule-1);
+    }
+
+    .stamp {
+      justify-self: start;
+      display: inline-flex; align-items: center; gap: var(--s-3);
+      padding: 6px 12px;
+      border: 1px solid var(--rule-3); border-radius: 1px;
+      background: rgba(237, 232, 221, 0.018);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.28em; color: var(--ink-2);
+      text-transform: uppercase;
+    }
+    .stamp__dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--brass);
+      box-shadow: 0 0 8px var(--brass-soft);
+    }
+    .stamp__sep { color: var(--ink-4); }
+
+    /* metric + pipeline share one row */
+    .kpi-axis {
+      display: flex;
+      align-items: center;
+      gap: var(--s-6);
+      min-height: clamp(120px, 14vh, 168px);
+    }
+    .metric {
+      display: inline-flex; align-items: flex-start; gap: 10px;
+      flex: 0 0 auto;
+      font-family: var(--serif); font-weight: 400;
+      line-height: 0.92; letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .metric__sign {
+      font-family: var(--mono);
+      font-size: 18px; color: var(--ember);
+      margin-top: 22px; margin-left: 4px;
+    }
+    .metric__currency {
+      font-size: clamp(40px, 4.4vw, 56px);
+      color: var(--ink-2);
+      margin-top: 14px; font-style: italic;
+    }
+    .metric__value {
+      font-size: clamp(96px, 10.5vw, 156px);
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+    .metric__unit {
+      font-size: clamp(40px, 4.4vw, 56px);
+      color: var(--ink-2); margin-top: 14px;
+    }
+
+    /* Pipeline — flex:1 picks up remaining horizontal space */
+    .pipeline {
+      flex: 1 1 auto;
+      position: relative;
+      align-self: stretch;
+      min-width: 0;
+      opacity: 0;
+      transition: opacity 1400ms var(--ease-doc) 800ms;
+      /* seamless blend: first 96px fade-in from metric edge */
+      mask-image: linear-gradient(to right, transparent 0, black 96px, black calc(100% - 24px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, black 96px, black calc(100% - 24px), transparent 100%);
+    }
+    .is-revealed .pipeline { opacity: 0.92; }
+
+    .pipeline__svg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      display: block; overflow: visible;
+    }
+    .pipe-base { stroke: var(--rule-3); stroke-width: 1; fill: none; }
+    .pipe-joints line { stroke: var(--rule-2); stroke-width: 1; }
+    .pipe-stage-ticks line { stroke: var(--rule-3); stroke-width: 1; }
+    .pipe-stage-ticks line.is-break { stroke: var(--ember-soft); }
+
+    /* Stage labels — HTML overlay (SVG text would distort under preserveAspectRatio=none) */
+    .pipe-stages {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+    .pipe-stage {
+      position: absolute;
+      top: calc(50% + 18px);
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .pipe-stage--break { color: var(--ember); }
+    .pipe-particles {
+      fill: none;
+      stroke: var(--ink-3);
+      stroke-width: 1;
+      stroke-dasharray: 2 38;
+      stroke-linecap: round;
+      animation: pipeFlow 11s linear infinite;
+    }
+    .pipe-particles--alt {
+      stroke: var(--ink-4);
+      stroke-dasharray: 1 90;
+      animation-duration: 7s;
+      opacity: 0.65;
+    }
+    .pipe-particles--burst {
+      stroke: var(--ember);
+      stroke-dasharray: 1 22;
+      animation-duration: 5s;
+      opacity: 0.22;
+    }
+    @keyframes pipeFlow {
+      from { stroke-dashoffset: 0;     }
+      to   { stroke-dashoffset: -1600; }
+    }
+
+    /* Disruption node — anchored to KPI region, ~22% along pipeline */
+    .pipe-node {
+      position: absolute;
+      left: 22%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px; height: 64px;
+      pointer-events: none;
+    }
+    .pipe-node svg { width: 100%; height: 100%; overflow: visible; }
+    .node-aura {
+      fill: var(--ember); opacity: 0.10;
+      transform-origin: center;
+      animation: nodeBreath 4s ease-in-out infinite;
+    }
+    .node-ring  { fill: none; stroke: var(--ember); stroke-width: 1; opacity: 0.55; }
+    .node-core  { fill: var(--ember); filter: drop-shadow(0 0 6px var(--ember-glow)); }
+    .node-ping  {
+      fill: none; stroke: var(--ember); stroke-width: 1;
+      transform-origin: center;
+      animation: nodePing 6s ease-out infinite;
+    }
+    @keyframes nodeBreath {
+      0%, 100% { opacity: 0.08; transform: scale(1); }
+      50%      { opacity: 0.18; transform: scale(1.15); }
+    }
+    @keyframes nodePing {
+      0%   { opacity: 0;   r: 6;  }
+      10%  { opacity: 0.55; }
+      100% { opacity: 0;   r: 30; }
+    }
+
+    .metric-label {
+      display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap;
+      font-family: var(--mono); font-size: 10.5px;
+      letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .metric-label__rule { width: 28px; height: 1px; background: var(--rule-3); }
+    .metric-label .sep  { color: var(--ink-4); }
+
+    /* ============================================================
+       BODY — 60 / 40 split below the KPI band
+       ============================================================ */
+    .body {
+      display: grid;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+      gap: clamp(32px, 3vw, 56px);
+      padding-top: var(--s-10);
+      position: relative;
+    }
+
+    /* Invisible right-edge sentinel — hover here to coax evidence forward */
+    .reveal-rail {
+      position: absolute;
+      top: 0; right: calc(var(--gutter) * -0.5); bottom: 0;
+      width: 18%;
+      z-index: 5;
+      cursor: e-resize;
+    }
+    @media (max-width: 1100px) { .reveal-rail { display: none; } }
+    body.is-evidence-revealed .reveal-rail { pointer-events: none; }
+
+    /* Affordance — sits at the seam between narrative and evidence */
+    .reveal-cue {
+      position: absolute;
+      top: var(--s-10);
+      right: 0;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 0 6px 14px;
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.32em; color: var(--ink-3);
+      text-transform: uppercase;
+      transition: color 320ms var(--ease-doc), opacity 480ms var(--ease-doc);
+      z-index: 6;
+    }
+    .reveal-cue::before {
+      content: ""; width: 22px; height: 1px; background: var(--rule-3);
+      transition: width 320ms var(--ease-doc), background 320ms var(--ease-doc);
+    }
+    .reveal-cue:hover { color: var(--brass); }
+    .reveal-cue:hover::before { width: 38px; background: var(--brass-soft); }
+    .reveal-cue:focus-visible {
+      outline: none;
+      color: var(--brass);
+      box-shadow: var(--focus-ring);
+      border-radius: 1px;
+    }
+    .reveal-cue:focus-visible::before { width: 38px; background: var(--brass-soft); }
+    .reveal-cue__key {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--rule-3);
+      border-radius: 1px;
+      font-size: 8.5px; letter-spacing: 0.18em;
+      color: var(--ink-3);
+    }
+    /* Cue and pin share the same slot at body top: var(--s-10) right: 0.
+       They crossfade — cue out, pin in — as evidence reveals/conceals. */
+    body.is-evidence-revealed .reveal-cue {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms var(--ease-doc);
+    }
+
+    .evidence-pin {
+      position: absolute;
+      top: var(--s-10);
+      right: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--rule-2);
+      border-radius: 1px;
+      background: rgba(14, 12, 10, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 280ms var(--ease-doc),
+        color 200ms var(--ease-doc),
+        border-color 200ms var(--ease-doc),
+        background 200ms var(--ease-doc);
+      z-index: 7;
+    }
+    .evidence-pin__icon { width: 11px; height: 11px; flex-shrink: 0; }
+    body.is-evidence-revealed .evidence-pin {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .evidence-pin:hover {
+      color: var(--brass);
+      border-color: var(--brass-soft);
+      background: rgba(14, 12, 10, 0.78);
+    }
+    .evidence-pin[aria-pressed="true"] {
+      color: var(--brass);
+      border-color: var(--brass);
+      background: rgba(184, 152, 90, 0.10);
+    }
+    .evidence-pin:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* ============================================================
+       LEFT — 3 beats + decision + consequence
+       ============================================================ */
+    .beats {
+      display: grid;
+      gap: var(--s-8);
+      counter-reset: beat;
+      max-width: 60ch;
+    }
+    .beat {
+      position: relative;
+      padding-left: 52px;
+      counter-increment: beat;
+    }
+    .beat::before {
+      content: "0" counter(beat);
+      position: absolute;
+      left: 0; top: 5px;
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.22em; color: var(--ink-3);
+    }
+    .beat:not(:first-child)::after {
+      content: "";
+      position: absolute;
+      left: 14px; top: -28px;
+      width: 1px; height: 22px;
+      background: linear-gradient(to bottom, transparent, var(--rule-3));
+    }
+    .beat__label {
+      display: inline-block;
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.34em; color: var(--ink-3);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .beat__title {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(20px, 1.8vw, 26px); line-height: 1.25;
+      color: var(--ink); font-weight: 400;
+      letter-spacing: -0.005em;
+      margin-bottom: 4px;
+    }
+    .beat__detail {
+      font-family: var(--sans); font-size: 13px;
+      line-height: 1.5; color: var(--ink-2);
+      max-width: 56ch;
+    }
+    .beat--decision::before { color: var(--brass); }
+    .beat--decision .beat__label { color: var(--brass); }
+    .beat--decision .beat__title em {
+      color: var(--brass); font-style: inherit;
+    }
+
+    /* DECISION BLOCK — boxed, brass-tinted, with shield icon */
+    .decision-block {
+      margin-top: var(--s-10);
+      padding: var(--s-5) var(--s-6);
+      border: 1px solid var(--brass-soft);
+      border-radius: 4px;
+      background: linear-gradient(180deg, rgba(184, 152, 90, 0.05), rgba(184, 152, 90, 0.012));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.04),
+        0 0 32px -20px rgba(184, 152, 90, 0.45);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: var(--s-5);
+    }
+    .decision-block__icon {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--brass-soft);
+      display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 38%, rgba(184, 152, 90, 0.10), rgba(184, 152, 90, 0.02));
+      color: var(--brass);
+      flex-shrink: 0;
+    }
+    .decision-block__icon svg { width: 22px; height: 22px; }
+    .decision-block__content { display: grid; gap: var(--s-3); }
+    .decision-row { display: grid; gap: 2px; }
+    .decision-row__label {
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.32em; color: var(--brass);
+      text-transform: uppercase;
+    }
+    .decision-row__value {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(17px, 1.4vw, 20px); line-height: 1.4;
+      color: var(--ink); letter-spacing: -0.005em;
+    }
+
+    /* CONSEQUENCE — boxed, ember-tinted, pipe-separated inline segments */
+    .consequence {
+      margin-top: var(--s-5);
+      padding: var(--s-4) var(--s-5);
+      border: 1px solid var(--ember-soft);
+      border-radius: 4px;
+      background: linear-gradient(180deg, rgba(196, 68, 52, 0.06), rgba(196, 68, 52, 0.015));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 200, 180, 0.03),
+        0 0 32px -20px var(--ember-glow);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: var(--s-4);
+    }
+    .consequence__icon {
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      color: var(--ember);
+      flex-shrink: 0;
+    }
+    .consequence__icon svg { width: 22px; height: 22px; }
+    .consequence__row {
+      display: flex; flex-wrap: wrap;
+      align-items: center;
+      gap: 6px var(--s-4);
+      font-family: var(--sans); font-size: 13px;
+      line-height: 1.5; color: var(--ink-2);
+    }
+    .consequence__head {
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.32em; color: var(--ember);
+      text-transform: uppercase;
+      position: relative;
+    }
+    .consequence__item {
+      position: relative;
+    }
+    .consequence__head:not(:last-child)::after,
+    .consequence__item:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: calc(var(--s-4) * -0.5); top: 50%;
+      transform: translateY(-50%);
+      width: 1px; height: 14px;
+      background: var(--ember-soft);
+      opacity: 0.6;
+    }
+    .consequence__item strong { color: var(--ink); font-weight: 500; }
+
+    /* ============================================================
+       RIGHT — Evidence Layer (hidden until lean-in)
+       Default: barely-there ghost. Revealed: emerges from canvas, not boxed.
+       ============================================================ */
+    .right-col {
+      display: grid;
+      gap: var(--s-8);
+      align-content: start;
+      position: relative;
+      opacity: 0.14;
+      filter: blur(3px) saturate(0.35);
+      transform: translateX(10px);
+      transition:
+        opacity 820ms var(--ease-doc),
+        filter 820ms var(--ease-doc),
+        transform 820ms var(--ease-doc);
+      pointer-events: none;
+    }
+    body.is-evidence-revealed .right-col {
+      opacity: 1;
+      filter: blur(0) saturate(1);
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    /* Stage the panels so they emerge in order, not all at once */
+    .right-col > * {
+      transition: opacity 720ms var(--ease-doc), transform 720ms var(--ease-doc);
+    }
+    body.is-evidence-revealed .right-col > *:nth-child(1) { transition-delay: 60ms; }
+    body.is-evidence-revealed .right-col > *:nth-child(2) { transition-delay: 220ms; }
+    body.is-evidence-revealed .right-col > *:nth-child(3) { transition-delay: 380ms; }
+    body.is-evidence-revealed .right-col > *:nth-child(4) { transition-delay: 540ms; }
+
+    .panel {
+      display: grid; gap: var(--s-3);
+    }
+    .panel__title {
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.32em; color: var(--ink-3);
+      text-transform: uppercase;
+      padding-bottom: 8px;
+    }
+    .panel-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 0;
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .panel-row__label { color: var(--ink-3); }
+    .panel-row__leader {
+      border-bottom: 1px dotted var(--rule-3);
+      align-self: end;
+      margin-bottom: 4px;
+    }
+    .panel-row__value {
+      color: var(--ink); font-weight: 500;
+      font-feature-settings: "tnum" 1;
+    }
+    .panel-row__value[data-tone="brass"] { color: var(--brass); }
+    .panel-row__value[data-tone="ember"] { color: var(--ember); }
+    .panel-row__value[data-tone="steel"] { color: var(--steel); }
+
+    /* Confidence meter — brass segments + tapered arrow tip */
+    .confidence {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .confidence__meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .confidence__bar {
+      width: 14px;
+      height: 8px;
+      border-radius: 1.5px;
+      background: rgba(184, 152, 90, 0.10);
+      border: 1px solid var(--brass-soft);
+    }
+    .confidence__bar.is-on {
+      background: var(--brass-fill);
+      border-color: var(--brass);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.25),
+        0 0 6px rgba(184, 152, 90, 0.45);
+    }
+    .confidence__bar--tip {
+      width: 16px;
+      border: none;
+      background: transparent;
+      clip-path: polygon(0 0, 58% 0, 100% 50%, 58% 100%, 0 100%);
+    }
+    .confidence__bar--tip.is-on {
+      background: var(--brass-fill);
+      box-shadow: none;
+      filter: drop-shadow(0 0 4px rgba(184, 152, 90, 0.55));
+    }
+
+    /* Frame splits view-financial / view-contract */
+    [data-view="contract"] .view-financial { display: none; }
+    [data-view="financial"] .view-contract { display: none; }
+
+    /* ============================================================
+       EVIDENCE — trace as supporting proof, not analytical tool
+       Axes/grid suppressed by default; only anomaly point carries weight
+       ============================================================ */
+    .evidence {
+      position: relative;
+      padding-top: var(--s-3);
+      cursor: zoom-in;
+      border-radius: 1px;
+    }
+    .evidence:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring-steel);
+    }
+    .evidence__hint {
+      font-family: var(--mono); font-size: 9px;
+      letter-spacing: 0.32em; color: var(--ink-3);
+      text-transform: uppercase;
+      transition: opacity 600ms var(--ease-doc);
+    }
+    .evidence:hover .evidence__hint,
+    .evidence.is-revealed .evidence__hint { opacity: 0; }
+    /* Suppress chart UI elements until trace itself is revealed */
+    .evidence .graticule,
+    .evidence .trace__axis,
+    .evidence .trace-legend,
+    .evidence .baseline,
+    .evidence .planned {
+      opacity: 0;
+      transition: opacity 760ms var(--ease-doc);
+    }
+    .evidence.is-revealed .graticule,
+    .evidence.is-revealed .trace__axis,
+    .evidence.is-revealed .trace-legend,
+    .evidence.is-revealed .baseline { opacity: 0.55; }
+    .evidence.is-revealed .planned { opacity: 1; }
+
+    .panel__title-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: var(--s-3);
+    }
+
+    .trace__svg { width: 100%; height: 120px; display: block; overflow: visible; }
+    .trace__axis {
+      display: flex; justify-content: space-between;
+      margin-top: 6px; padding: 0 2px;
+      font-family: var(--mono); font-size: 9px;
+      letter-spacing: 0.22em; color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .trace__axis span:nth-child(2) { color: var(--ember); }
+    .trace-legend {
+      margin-top: var(--s-3);
+      display: flex; gap: var(--s-5); align-items: center;
+      font-family: var(--mono); font-size: 9px;
+      letter-spacing: 0.22em; color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .trace-legend i { display: inline-block; width: 14px; height: 1px; background: var(--ink-3); margin-right: 6px; }
+    .trace-legend i.is-actual { background: var(--ember); height: 1.5px; }
+
+    .planned { fill: none; stroke: var(--ink-4); stroke-width: 1; stroke-dasharray: 3 4; }
+    .actual {
+      fill: none; stroke: var(--ember); stroke-width: 1.5;
+      filter: drop-shadow(0 0 6px var(--ember-glow));
+    }
+    .baseline { fill: none; stroke: var(--rule-2); stroke-width: 1; }
+    .graticule line { stroke: var(--rule-1); stroke-width: 1; }
+    .notch { stroke: var(--ember); stroke-width: 1.5; }
+    .notch-leader { stroke: var(--ember-soft); stroke-width: 0.75; stroke-dasharray: 2 3; }
+    .notch-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9px; letter-spacing: 0.18em;
+      fill: var(--ember); text-transform: uppercase;
+    }
+    .notch-pulse {
+      fill: var(--ember);
+      animation: tritium 5s ease-in-out infinite;
+    }
+    @keyframes tritium {
+      0%, 86%, 100% { opacity: 0.35; r: 2.5; }
+      90%           { opacity: 1;    r: 4;   }
+      94%           { opacity: 0.6;  r: 3;   }
+    }
+    .planned, .actual {
+      stroke-dasharray: 2400; stroke-dashoffset: 2400;
+      transition: stroke-dashoffset 1800ms var(--ease-page) 1300ms;
+    }
+    .is-revealed .planned { stroke-dashoffset: 0; }
+    .is-revealed .actual  { stroke-dashoffset: 0; transition-delay: 1580ms; }
+    .notch-group { opacity: 0; transition: opacity 600ms var(--ease-doc) 2600ms; }
+    .is-revealed .notch-group { opacity: 1; }
+
+    /* Integrity micro at very bottom of right column */
+    .integrity-micro {
+      margin-top: var(--s-3);
+      padding-top: var(--s-4);
+      border-top: 1px solid var(--rule-1);
+      display: grid; gap: 4px;
+      font-family: var(--mono); font-size: 9px;
+      letter-spacing: 0.18em; color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .integrity-micro strong { color: var(--ink-2); font-weight: 500; }
+    .integrity-micro .glyph { color: var(--steel); margin-right: 6px; font-size: 7px; }
+
+    /* ============================================================
+       APP ACTIONS — sticky bottom
+       ============================================================ */
+    .app-actions {
+      position: sticky; bottom: 0; z-index: 60;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center; gap: var(--s-8);
+      height: var(--act-h);
+      padding: 0 var(--gutter);
+      background: var(--plate-glass);
+      backdrop-filter: saturate(140%) blur(18px);
+      -webkit-backdrop-filter: saturate(140%) blur(18px);
+      border-top: 1px solid var(--rule-2);
+      box-shadow: 0 -16px 32px -24px rgba(0, 0, 0, 0.6);
+    }
+    .app-actions::before {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 100%;
+      height: 32px;
+      background: linear-gradient(to top, rgba(14,12,10,0.65), transparent);
+      pointer-events: none;
+    }
+    .actor {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center; gap: var(--s-4);
+    }
+    .actor__rule { width: 24px; height: 1px; background: var(--rule-3); }
+    .actor__name {
+      font-family: var(--serif); font-style: italic;
+      font-size: 20px; color: var(--ink); line-height: 1;
+    }
+    .actor__meta {
+      grid-column: 2; margin-top: 6px;
+      display: flex; gap: var(--s-3); align-items: baseline; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.22em; color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .actor__meta .sep { color: var(--ink-4); }
+
+    /* CTA group — wide gap so actions don't read as a cluster */
+    .cta-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-8);
+    }
+    .cta {
+      display: inline-flex; align-items: center; gap: var(--s-3);
+      font-family: var(--mono);
+      letter-spacing: 0.24em; text-transform: uppercase;
+      white-space: nowrap;
+      transition:
+        color 200ms var(--ease-doc),
+        background 200ms var(--ease-doc),
+        border-color 200ms var(--ease-doc),
+        box-shadow 220ms var(--ease-doc),
+        transform 140ms var(--ease-doc);
+    }
+
+    /* Secondary — text-link weight only. No border, no fill. */
+    .cta--ghost {
+      padding: 8px 2px;
+      font-size: 9.5px;
+      letter-spacing: 0.30em;
+      color: var(--ink-3);
+      border: none;
+      background: none;
+      opacity: 0.85;
+    }
+    .cta--ghost:hover {
+      color: var(--ink-2);
+      opacity: 1;
+      border: none;
+      background: none;
+    }
+    .cta--ghost:focus-visible {
+      outline: none;
+      color: var(--ink);
+      opacity: 1;
+      box-shadow: var(--focus-ring);
+      border-radius: 1px;
+    }
+    .cta--ghost:active { opacity: 0.6; }
+
+    /* Primary — singular, dominant, brass-filled */
+    .cta--primary {
+      padding: 14px 24px;
+      font-size: 11.5px;
+      color: var(--plate-deep);
+      font-weight: 500;
+      border: 1px solid var(--brass);
+      border-radius: 1px;
+      background: var(--brass-fill);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.32),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        0 1px 0 rgba(0, 0, 0, 0.5),
+        0 0 0 0 rgba(184, 152, 90, 0);
+    }
+    .cta--primary:hover {
+      border-color: var(--brass-100);
+      background: var(--brass-fill-hover);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.45),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        0 1px 0 rgba(0, 0, 0, 0.5),
+        0 0 32px -8px rgba(184, 152, 90, 0.55);
+    }
+    .cta--primary:active {
+      transform: scale(0.985);
+      background: var(--brass-fill-active);
+      box-shadow:
+        inset 0 1px 0 rgba(0, 0, 0, 0.18),
+        inset 0 -1px 0 rgba(255, 240, 200, 0.08),
+        0 0 16px -8px rgba(184, 152, 90, 0.4);
+    }
+    .cta--primary:focus-visible {
+      outline: none;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 200, 0.45),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        var(--focus-ring);
+    }
+
+    .cta__glyph { display: inline-block; transition: transform 320ms var(--ease-doc); }
+    .cta--primary:hover .cta__glyph { transform: translateX(4px); }
+    .cta__label--alt { display: none; }
+    body.is-flipped .cta__label--default { display: none; }
+    body.is-flipped .cta__label--alt     { display: inline-block; }
+    body.is-flipped .cta--primary .cta__glyph { transform: scaleX(-1); }
+    body.is-flipped .cta--primary:hover .cta__glyph { transform: scaleX(-1) translateX(4px); }
+
+    /* ============================================================
+       DEFENCE BACK PAGE
+       ============================================================ */
+    .defense-section h3 {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.32em; color: var(--ink-3);
+      text-transform: uppercase; margin-bottom: var(--s-5);
+      padding-bottom: var(--s-3);
+      border-bottom: 1px solid var(--rule-1);
+      font-weight: 500;
+    }
+    .defense-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(32px, 3vw, 56px);
+    }
+    .defense-grid--wide { grid-template-columns: minmax(0, 1fr); margin-top: var(--s-10); }
+
+    .clause {
+      padding: var(--s-7);
+      border: 1px solid var(--rule-2);
+      border-left: 2px solid var(--brass);
+      background: rgba(184, 152, 90, 0.025);
+    }
+    .clause__head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: var(--s-4);
+    }
+    .clause__num {
+      font-family: var(--mono); font-size: 10.5px;
+      letter-spacing: 0.18em; color: var(--brass);
+      padding: 5px 12px;
+      border: 1px solid var(--brass-soft); border-radius: 1px;
+    }
+    .clause__title {
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.24em; color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .clause__body {
+      font-family: var(--serif); font-style: italic;
+      font-size: 18px; line-height: 1.6; color: var(--ink);
+      letter-spacing: -0.005em;
+    }
+    .clause__body span.q { color: var(--brass); }
+
+    .breakdown li {
+      display: grid;
+      grid-template-columns: 24px 1fr auto auto;
+      align-items: baseline; gap: var(--s-3);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--rule-1);
+    }
+    .breakdown__idx {
+      font-family: var(--mono); font-size: 9px;
+      color: var(--ink-3); letter-spacing: 0.16em;
+    }
+    .breakdown__name {
+      font-family: var(--serif); font-size: 16px;
+      color: var(--ink); font-style: italic;
+    }
+    .breakdown__weeks {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.16em; color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .breakdown__cost {
+      font-family: var(--mono); font-size: 12px;
+      color: var(--ember); letter-spacing: 0.04em;
+      font-feature-settings: "tnum" 1; min-width: 70px; text-align: right;
+    }
+    .breakdown__total {
+      border-bottom: none; padding-top: var(--s-4);
+      margin-top: var(--s-1); border-top: 1px solid var(--rule-3);
+    }
+    .breakdown__total .breakdown__name {
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.32em; color: var(--ink-2);
+      text-transform: uppercase; font-style: normal;
+    }
+    .breakdown__total .breakdown__cost { color: var(--ink); font-size: 15px; }
+
+    .chain__row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: baseline; gap: var(--s-3);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--rule-1);
+    }
+    .chain__step {
+      font-family: var(--mono); font-size: 9px;
+      color: var(--brass); letter-spacing: 0.18em; width: 24px;
+    }
+    .chain__name { font-family: var(--serif); font-size: 16px; color: var(--ink); font-style: italic; }
+    .chain__role { font-family: var(--mono); font-size: 9px; letter-spacing: 0.22em; color: var(--ink-3); text-transform: uppercase; }
+    .chain__date { font-family: var(--mono); font-size: 10px; color: var(--ink-2); letter-spacing: 0.06em; }
+
+    .recommend {
+      padding: var(--s-7) var(--s-8);
+      border: 1px solid var(--rule-2);
+      border-left: 2px solid var(--brass);
+      background: rgba(184, 152, 90, 0.02);
+    }
+    .recommend__head {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.32em; color: var(--brass);
+      text-transform: uppercase; margin-bottom: var(--s-3);
+    }
+    .recommend__text {
+      font-family: var(--serif); font-style: italic;
+      font-size: 19px; line-height: 1.5; color: var(--ink);
+      max-width: 70ch; letter-spacing: -0.005em;
+    }
+    .recommend__text::before { content: "“"; color: var(--brass); margin-right: 4px; }
+    .recommend__text::after  { content: "”"; color: var(--brass); margin-left: 4px; }
+
+    /* ============================================================
+       DEFENCE BRIEF — argument, not dashboard
+       Two columns: Decision Authority (clause → recommendation)
+       and Decision Evidence (breakdown + chain + counterparty).
+       Always fully expanded — no reveal interactions on this screen.
+       ============================================================ */
+    .defense-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: clamp(56px, 7vw, 112px);
+      align-items: start;
+      padding-top: var(--s-6);
+    }
+
+    .authority { display: grid; gap: var(--s-10); max-width: 62ch; }
+    .authority__head {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.36em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      padding-bottom: var(--s-3);
+      border-bottom: 1px solid var(--rule-2);
+    }
+
+    .authority__clause-label {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.28em; color: var(--brass);
+      text-transform: uppercase;
+      margin-bottom: var(--s-4);
+    }
+    .authority__quote {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(20px, 1.7vw, 24px); line-height: 1.55;
+      color: var(--ink); letter-spacing: -0.005em;
+      max-width: 58ch;
+    }
+    .authority__quote::before { content: "“"; color: var(--brass); margin-right: 4px; }
+    .authority__quote::after  { content: "”"; color: var(--brass); margin-left: 4px; }
+
+    .authority__bridge {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.36em; color: var(--brass);
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 14px;
+      max-width: 320px;
+    }
+    .authority__bridge::before,
+    .authority__bridge::after {
+      content: ""; flex: 1 1 auto; height: 1px;
+      background: linear-gradient(to right, transparent, var(--brass-soft), transparent);
+    }
+    .authority__bridge::before { max-width: 32px; }
+
+    .authority__recommend-label {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.28em; color: var(--brass);
+      text-transform: uppercase;
+      margin-bottom: var(--s-4);
+    }
+    .authority__recommend-text {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(22px, 1.9vw, 27px); line-height: 1.5;
+      color: var(--ink); letter-spacing: -0.008em;
+      max-width: 56ch;
+    }
+    .authority__recommend-text strong {
+      color: var(--ink); font-weight: 500;
+      font-style: normal;
+      border-bottom: 1px solid var(--brass-soft);
+      padding-bottom: 1px;
+    }
+
+    /* Evidence stack — unified with front-page panel rhythm:
+       label · dotted-leader · value, mono uppercase, no serif italic */
+    .evidence-stack {
+      display: grid;
+      gap: var(--s-8);
+      align-content: start;
+    }
+    .evidence-stack__head {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.32em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      padding-bottom: var(--s-3);
+      border-bottom: 1px solid var(--rule-1);
+      margin-bottom: var(--s-2);
+    }
+    .evidence-stack__group { display: grid; gap: var(--s-2); }
+
+    .evidence-stack__title {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.32em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      padding-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3);
+    }
+    .evidence-stack__title em {
+      color: var(--ink-3);
+      font-style: normal;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+    }
+
+    /* List rows mirror .panel-row: idx | name | leader | value */
+    .evidence-list { display: grid; }
+    .evidence-list li {
+      display: grid;
+      grid-template-columns: 22px minmax(0, max-content) minmax(16px, 1fr) auto;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-bottom: none;
+    }
+    .evidence-list__idx {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      color: var(--ink-3);
+    }
+    .evidence-list__name {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-style: normal;
+      color: var(--ink-2);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .evidence-list__meta {
+      display: inline;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      margin-left: 8px;
+    }
+    .evidence-list__leader {
+      border-bottom: 1px dotted var(--rule-3);
+      align-self: end;
+      margin-bottom: 4px;
+    }
+    .evidence-list__value {
+      color: var(--ink);
+      font-weight: 500;
+      font-feature-settings: "tnum" 1;
+      text-align: right;
+      min-width: 64px;
+    }
+    .evidence-list__total {
+      padding-top: var(--s-3);
+      margin-top: 4px;
+      border-top: 1px solid var(--rule-2);
+      border-bottom: none;
+    }
+    .evidence-list__total .evidence-list__idx { color: var(--ink-3); }
+    .evidence-list__total .evidence-list__name {
+      color: var(--ink);
+      letter-spacing: 0.32em;
+      font-size: 9.5px;
+    }
+    .evidence-list__total .evidence-list__value {
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .defense-layout { grid-template-columns: 1fr; gap: var(--s-12); }
+    }
+
+    /* Countdown subtle tick — minute pulse on the clock icon */
+    .nav-time__cell--clock.tick .nav-time__icon {
+      animation: tickFlash 600ms var(--ease-doc);
+    }
+    @keyframes tickFlash {
+      0%   { transform: scale(1);    filter: drop-shadow(0 0 0 transparent); }
+      40%  { transform: scale(1.18); filter: drop-shadow(0 0 6px var(--brass-soft)); }
+      100% { transform: scale(1);    filter: drop-shadow(0 0 0 transparent); }
+    }
+
+    /* ============================================================
+       PROGRESSIVE REVEAL — staged 200–280ms
+       ============================================================ */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+      transition:
+        opacity 720ms var(--ease-doc),
+        transform 720ms var(--ease-doc),
+        filter 720ms var(--ease-doc);
+    }
+    .is-revealed [data-reveal] {
+      opacity: 1; transform: translateY(0); filter: blur(0);
+    }
+    .is-revealed [data-reveal="1"]  { transition-delay: 80ms;   }
+    .is-revealed [data-reveal="2"]  { transition-delay: 240ms;  }
+    .is-revealed [data-reveal="3"]  { transition-delay: 440ms;  }
+    .is-revealed [data-reveal="4"]  { transition-delay: 680ms;  }
+    .is-revealed [data-reveal="5"]  { transition-delay: 920ms;  }
+    .is-revealed [data-reveal="6"]  { transition-delay: 1180ms; }
+    .is-revealed [data-reveal="7"]  { transition-delay: 1400ms; }
+    .is-revealed [data-reveal="8"]  { transition-delay: 1620ms; }
+    .is-revealed [data-reveal="9"]  { transition-delay: 1820ms; }
+    .is-revealed [data-reveal="10"] { transition-delay: 2020ms; }
+
+    /* Attention dwell — slight ambient warming */
+    body[data-attention="dwell"] .ambient__vignette {
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 38%, rgba(184, 152, 90, 0.075) 0%, transparent 60%),
+        radial-gradient(ellipse 100% 80% at 50% 50%, transparent 30%, rgba(0,0,0,0.55) 100%);
+    }
+
+    /* ============================================================
+       OVERVIEW — entry layer (issue map). Same vocabulary as Focus,
+       just zoomed-out. No new icons, no new tokens, no new chrome.
+       ============================================================ */
+    .page--overview {
+      display: grid;
+      grid-template-rows: auto auto auto;
+      gap: var(--s-10);
+      align-content: start;
+    }
+
+    .overview-head {
+      display: grid; gap: var(--s-3);
+      padding-bottom: var(--s-4);
+      border-bottom: 1px solid var(--rule-1);
+    }
+    .overview-head__eyebrow {
+      display: inline-flex; align-items: center; gap: var(--s-3);
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .overview-head__eyebrow::before {
+      content: ""; width: 28px; height: 1px; background: var(--rule-3);
+    }
+    .overview-head__eyebrow .sep { color: var(--ink-4); margin: 0 4px; }
+    .overview-head__title {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(28px, 3.2vw, 44px);
+      letter-spacing: -0.012em; line-height: 1.06;
+      color: var(--ink); max-width: 64ch;
+    }
+    .overview-head__title em {
+      font-style: italic; color: var(--ink-2);
+    }
+
+    /* CRITICAL CARD — dominant, ember-rail, brass-toned approval stamp */
+    .crit-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-items: stretch;
+      gap: clamp(40px, 5vw, 88px);
+      padding: var(--s-10) var(--s-12);
+      background:
+        linear-gradient(135deg, rgba(196, 68, 52, 0.07) 0%, rgba(14,12,10,0) 60%),
+        rgba(237, 232, 221, 0.012);
+      border: 1px solid var(--rule-2);
+      border-radius: 1px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font: inherit;
+      overflow: hidden;
+      transition:
+        border-color 280ms var(--ease-doc),
+        background 320ms var(--ease-doc),
+        box-shadow 360ms var(--ease-doc),
+        transform 320ms var(--ease-doc);
+    }
+    .crit-card::before {
+      content: ""; position: absolute;
+      top: 0; bottom: 0; left: 0; width: 2px;
+      background: var(--ember);
+      box-shadow: 0 0 14px var(--ember-glow);
+    }
+    .crit-card:hover, .crit-card:focus-visible {
+      border-color: var(--rule-3);
+      background:
+        linear-gradient(135deg, rgba(196, 68, 52, 0.10) 0%, rgba(14,12,10,0) 60%),
+        rgba(237, 232, 221, 0.022);
+      box-shadow:
+        inset 0 0 0 1px rgba(0,0,0,0.25),
+        0 0 36px -6px var(--ember-glow);
+      transform: translateY(-2px);
+      outline: none;
+    }
+    .crit-card:focus-visible {
+      box-shadow: var(--focus-ring), inset 0 0 0 1px rgba(0,0,0,0.25);
+    }
+
+    .crit-card__lede   { display: grid; gap: var(--s-5); align-content: start; }
+    .crit-card__stamp {
+      justify-self: start;
+      display: inline-flex; align-items: center; gap: var(--s-3);
+      padding: 6px 12px;
+      border: 1px solid var(--rule-3); border-radius: 1px;
+      background: rgba(196, 68, 52, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--ember);
+    }
+    .crit-card__stamp-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ember);
+      box-shadow: 0 0 8px var(--ember-glow);
+    }
+    .crit-card__stamp-sep { color: var(--ember-soft); }
+
+    .crit-card__type {
+      font-family: var(--mono); font-size: 10.5px;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--ink-3);
+      display: inline-flex; align-items: center; gap: 12px;
+    }
+    .crit-card__type::after {
+      content: ""; flex: 0 0 28px; height: 1px; background: var(--rule-3);
+    }
+
+    .crit-card__metric {
+      display: inline-flex; align-items: flex-start; gap: 8px;
+      font-family: var(--serif); font-weight: 400;
+      line-height: 0.92; letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .crit-card__metric .sign {
+      font-family: var(--mono);
+      font-size: 16px; color: var(--ember);
+      margin-top: 18px; margin-left: 2px;
+    }
+    .crit-card__metric .currency {
+      font-size: clamp(32px, 3.4vw, 44px);
+      color: var(--ink-2);
+      margin-top: 10px; font-style: italic;
+    }
+    .crit-card__metric .value {
+      font-size: clamp(72px, 8.4vw, 124px);
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+    .crit-card__metric .unit {
+      font-size: clamp(32px, 3.4vw, 44px);
+      color: var(--ink-2); margin-top: 10px;
+    }
+
+    .crit-card__body {
+      display: grid; gap: var(--s-6); align-content: center;
+      min-width: 0;
+    }
+    .crit-card__title {
+      font-family: var(--serif); font-style: italic;
+      font-weight: 400;
+      font-size: clamp(28px, 3.0vw, 40px);
+      letter-spacing: -0.01em; line-height: 1.08;
+      color: var(--ink);
+    }
+    .crit-card__impact {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--ember);
+    }
+    .crit-card__impact::before {
+      content: "▲"; color: var(--ember); font-size: 9px;
+    }
+    .crit-card__meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-4);
+      padding-top: var(--s-5);
+      border-top: 1px solid var(--rule-1);
+    }
+    .crit-card__meta dt {
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--ink-4); margin-bottom: 6px;
+    }
+    .crit-card__meta dd {
+      font-family: var(--sans); font-size: 13px;
+      color: var(--ink-2); letter-spacing: 0.01em;
+    }
+    /* Critical card urgency tag — meeting context, ember-toned, subtle.
+       Always rendered top-right; the rest of the card carries decision context. */
+    .crit-card__urgency {
+      position: absolute;
+      top: var(--s-6); right: var(--s-7);
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 10px;
+      border: 1px solid var(--rule-2); border-radius: 1px;
+      background: rgba(196, 68, 52, 0.06);
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.26em; text-transform: uppercase;
+      color: var(--ember);
+      white-space: nowrap;
+      transition: border-color 240ms var(--ease-doc), background 240ms var(--ease-doc);
+    }
+    .crit-card__urgency .glyph {
+      font-size: 11px; line-height: 1;
+      color: var(--ember);
+      filter: drop-shadow(0 0 4px var(--ember-glow));
+    }
+    .crit-card:hover .crit-card__urgency {
+      border-color: var(--ember-soft);
+      background: rgba(196, 68, 52, 0.10);
+    }
+
+    /* SECONDARY GRID — minimal cards, low contrast */
+    .issue-section { display: grid; gap: var(--s-6); }
+    .issue-section__head {
+      display: grid; grid-template-columns: 1fr auto;
+      gap: var(--s-4); align-items: baseline;
+      padding-bottom: var(--s-3);
+      border-bottom: 1px solid var(--rule-1);
+    }
+    .issue-section__title {
+      font-family: var(--mono); font-size: 10.5px;
+      letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .issue-section__count {
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--ink-4);
+    }
+    .issue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--s-4);
+    }
+    .issue-card {
+      position: relative;
+      display: grid; gap: var(--s-3);
+      padding: var(--s-6) var(--s-7);
+      background: rgba(237, 232, 221, 0.012);
+      border: 1px solid var(--rule-2);
+      border-radius: 1px;
+      cursor: pointer; text-align: left;
+      width: 100%; color: inherit; font: inherit;
+      transition:
+        border-color 240ms var(--ease-doc),
+        background 240ms var(--ease-doc),
+        transform 280ms var(--ease-doc);
+    }
+    .issue-card:hover, .issue-card:focus-visible {
+      border-color: var(--rule-3);
+      background: rgba(237, 232, 221, 0.024);
+      transform: translateY(-1px);
+      outline: none;
+    }
+    .issue-card:focus-visible { box-shadow: var(--focus-ring); }
+
+    .issue-card__metric {
+      display: inline-flex; align-items: flex-start; gap: 4px;
+      font-family: var(--serif); line-height: 0.95;
+      letter-spacing: -0.015em; color: var(--ink);
+    }
+    .issue-card__metric .currency {
+      font-size: 18px; color: var(--ink-3);
+      margin-top: 6px; font-style: italic;
+    }
+    .issue-card__metric .value {
+      font-size: 44px; font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+    .issue-card__metric .unit {
+      font-size: 18px; color: var(--ink-3); margin-top: 6px;
+    }
+    .issue-card__title {
+      font-family: var(--serif); font-style: italic; font-weight: 400;
+      font-size: 19px; line-height: 1.2;
+      color: var(--ink-2);
+    }
+    .issue-card__foot {
+      display: flex; align-items: center; gap: var(--s-4);
+      margin-top: var(--s-2);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--rule-1);
+    }
+    .issue-card__impact {
+      flex: 1; min-width: 0;
+      font-family: var(--mono); font-size: 10px;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .issue-card__risk {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 9.5px;
+      letter-spacing: 0.32em; text-transform: uppercase;
+    }
+    .issue-card__risk::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 6px currentColor;
+    }
+    .issue-card--high   .issue-card__risk { color: var(--ember); }
+    .issue-card--medium .issue-card__risk { color: var(--brass); }
+    .issue-card--low    .issue-card__risk { color: var(--steel); }
+
+    /* ============================================================
+       STATE MACHINE — Overview ⇆ Focus ⇆ Defence
+       Spatial zoom: scale + opacity, no hard reload.
+       Exactly one of (overview, front) is in natural flow at a time
+       so the dossier height tracks the visible screen.
+       ============================================================ */
+    .page--overview, .page--front {
+      transition:
+        opacity 380ms var(--ease-doc) 60ms,
+        transform 480ms var(--ease-doc);
+    }
+    body[data-screen="overview"] .page--front {
+      position: absolute; inset: 0;
+      opacity: 0; transform: scale(0.96);
+      pointer-events: none;
+    }
+    body[data-screen="focus"] .page--overview,
+    body.is-flipped .page--overview {
+      position: absolute; inset: 0;
+      opacity: 0; transform: scale(1.04);
+      pointer-events: none;
+    }
+    .dossier__inner { min-height: calc(100vh - var(--nav-h) - var(--act-h)); }
+
+    /* Hide per-issue chrome on Overview */
+    body[data-screen="overview"] .doc-switch,
+    body[data-screen="overview"] .defense-marker {
+      opacity: 0; pointer-events: none; transform: scale(0.96);
+    }
+    .app-actions {
+      transition:
+        opacity 320ms var(--ease-doc) 80ms,
+        transform 320ms var(--ease-doc) 80ms;
+    }
+    body[data-screen="overview"] .app-actions {
+      opacity: 0; pointer-events: none; transform: translateY(8px);
+    }
+
+    /* Back arrow — primary back action, lives between logo and breadcrumb.
+       Subtle by default, brass on hover with a soft glow, press feedback. */
+    .nav-arrow {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px;
+      background: none; border: 0; padding: 0;
+      color: var(--ink-3);
+      cursor: pointer;
+      border-radius: 1px;
+      transition:
+        color 200ms var(--ease-doc),
+        transform 200ms var(--ease-doc),
+        opacity 280ms var(--ease-doc),
+        filter 240ms var(--ease-doc);
+    }
+    .nav-arrow svg { width: 18px; height: 18px; display: block; }
+    .nav-arrow:hover {
+      color: var(--brass);
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 6px var(--brass-soft));
+    }
+    .nav-arrow:active {
+      color: var(--brass-400);
+      transform: scale(0.96);
+      filter: none;
+      transition-duration: 80ms;
+    }
+    .nav-arrow:focus-visible {
+      outline: none; box-shadow: var(--focus-ring);
+    }
+    body[data-screen="overview"] .nav-arrow {
+      opacity: 0; pointer-events: none; transform: scale(0.92);
+    }
+
+    /* Breadcrumb back-link — clickable when drilled in, label otherwise */
+    .nav-back {
+      font-family: inherit; font-size: inherit;
+      letter-spacing: inherit; color: var(--brass);
+      background: none; border: 0; padding: 0;
+      cursor: pointer;
+      transition: color 200ms var(--ease-doc);
+    }
+    .nav-back:hover { color: var(--brass-100); }
+    .nav-back:focus-visible {
+      outline: none; box-shadow: var(--focus-ring); border-radius: 1px;
+    }
+    body[data-screen="overview"] .nav-back {
+      color: var(--ink); cursor: default;
+    }
+    body[data-screen="overview"] .nav-back:hover { color: var(--ink); }
+    body[data-screen="overview"] .nav-issue,
+    body[data-screen="overview"] .nav-issue-sep { display: none; }
+
+    /* ============================================================
+       RESPONSIVE — single viewport ≥1100px, then natural scroll
+       ============================================================ */
+    @media (max-width: 1100px) {
+      .body { grid-template-columns: 1fr; gap: var(--s-12); }
+      .right-col { gap: var(--s-10); }
+      .pipe-node { left: 28%; }
+      .defense-grid { grid-template-columns: 1fr; }
+      .crit-card { grid-template-columns: 1fr; gap: var(--s-7); padding: var(--s-8) var(--s-10); }
+      .crit-card__open { top: var(--s-5); right: var(--s-5); }
+    }
+    @media (max-width: 720px) {
+      :root { --gutter: 20px; --nav-h: 64px; --act-h: 92px; }
+      .nav-id__sub { display: none; }
+      .brand-mark { display: none; }
+      .nav-time { gap: var(--s-2); }
+      .nav-time__cell--review,
+      .nav-time__divider,
+      .nav-time__date { display: none; }
+      .kpi-axis { flex-direction: column; align-items: flex-start; gap: var(--s-4); min-height: 0; }
+      .pipeline { width: 100%; height: 60px; align-self: stretch; }
+      .pipe-stages { display: none; }
+      .metric__value { font-size: 92px; }
+      .metric__currency, .metric__unit { font-size: 36px; margin-top: 8px; }
+      .actor__name { font-size: 17px; }
+      .app-actions { grid-template-columns: 1fr; gap: var(--s-3); padding: var(--s-3) var(--gutter); height: auto; min-height: var(--act-h); }
+      .actor { grid-template-columns: 1fr; }
+      .actor__rule { display: none; }
+      .actor__meta { grid-column: 1; margin-top: 4px; }
+      .cta-group { justify-content: flex-end; }
+      .crit-card { padding: var(--s-7) var(--s-6); }
+      .crit-card__metric .value { font-size: 72px; }
+      .crit-card__title { font-size: 24px; }
+      .crit-card__meta { grid-template-columns: 1fr; gap: var(--s-3); }
+      .crit-card__open { display: none; }
+      .issue-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-view="financial" data-screen="overview">
+
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__vignette"></div>
+    <div class="ambient__grain"></div>
+  </div>
+
+  <!-- ============== STICKY NAV ============== -->
+  <nav class="app-nav" data-reveal="1">
+    <div class="nav-id">
+      <div class="brand-mark">
+        <svg class="brand-mark__logo" role="img" aria-label="Tata Steel"
+             viewBox="50 256 685 92" xmlns="http://www.w3.org/2000/svg">
+          <title>Tata Steel</title>
+          <g fill="currentColor">
+            <path d="M435.6,264.8c5.2-3.3,11.4-4.7,17.5-4.8c7-0.1,14.3,0.9,20.6,4c-1.2,4-2.4,8-3.6,12.1c-5.2-2.6-10.9-4-16.7-3.9c-3.4,0.1-7,0.8-9.8,3c-2.6,2.1-3.8,5.4-3.2,8.6c0.6,2.7,2.3,5,4.6,6.4c5.2,3.5,11.4,4.9,16.9,7.8c4.3,2,8.1,4.9,11,8.6c3.5,4.7,4.5,10.9,3.6,16.6c-0.7,5.3-3.4,10.1-7.4,13.6c-3.9,3.2-8.6,5.4-13.5,6.3c-5.7,1.1-11.6,1.3-17.4,0.4c-5-0.7-9.9-2.2-14.4-4.4c1-4.2,2.2-8.3,3.3-12.5c6.1,3.4,12.9,5.2,19.8,5.2c4.1-0.1,8.5-0.8,11.6-3.7c4.1-4,4.2-10.5,0.3-14.6c-0.5-0.5-1-0.9-1.5-1.3c-4.6-3.5-10.4-4.8-15.5-7.2c-5.4-2.5-10.7-5.9-13.9-11.1c-2.6-4.5-3.4-9.7-2.4-14.8C426.9,273.1,430.5,268,435.6,264.8z"/>
+            <path d="M58.4,260.9c26.4,0,52.8,0,79.2,0c0,8,0,16,0,24.1c-7.6,0-15.2,0-22.7,0c0,19.3,0,38.5,0,57.8c-11,0-22,0-33,0c0-19.3,0-38.5,0-57.8c-7.8,0-15.7,0-23.5,0C58.4,276.9,58.4,268.9,58.4,260.9z"/>
+            <path d="M160.4,260.8c11.5,0,22.9,0,34.4,0c10.6,27.3,21.2,54.6,31.8,81.9c-10.7,0-21.4,0-32.1,0c-5.6-16.1-11.2-32.3-16.8-48.5c-0.3,0.4-0.5,0.8-0.6,1.3c-5.3,15.7-10.7,31.4-16.1,47.2c-10.6,0-21.2,0-31.7,0C139.6,315.4,150,288.1,160.4,260.8z"/>
+            <path d="M219.1,260.8c26.4,0,52.8,0,79.2,0c0,8,0,16.1,0,24.1c-7.6,0-15.1,0-22.7,0c0,19.3,0,38.5,0,57.8c-11,0-22,0-33,0c-0.1-19.3,0-38.5,0-57.8H219C219.1,276.9,219,268.9,219.1,260.8z"/>
+            <path d="M321,260.9c11.5,0,22.9,0,34.4,0c10.7,27.3,21.3,54.6,31.9,81.9c-10.7,0-21.4,0-32.1,0c-5.6-16.2-11.2-32.4-16.8-48.6c-5.6,16.2-11.1,32.4-16.7,48.6c-10.6,0-21.1,0-31.7,0C300.2,315.5,310.6,288.2,321,260.9z"/>
+            <path d="M478.5,261.2c20.6,0,41.2,0,61.8,0c0,4.2,0,8.4,0,12.5c-7.8,0-15.7,0-23.5,0c-0.1,23,0,46,0,69c-5,0-10,0-14.9,0c0-23,0-46,0-69h-23.3C478.5,269.6,478.5,265.4,478.5,261.2z"/>
+            <path d="M549.6,261.2c15.8,0.1,31.7,0,47.5,0c0,4.1,0,8.1,0,12.2c-10.8,0-21.7,0-32.5,0c-0.1,7,0,14,0,21c10.3,0.1,20.5,0,30.8,0.1c-0.1,4.1,0.1,8.1-0.1,12.2c-10.2-0.1-20.5,0-30.7,0c0,7.9,0,15.8,0,23.8c11.5,0,22.9,0,34.4,0c0,4.1,0,8.2,0,12.3c-16.5,0.1-32.9,0-49.4,0.1c0-21.7,0-43.3,0-65C549.6,272.2,549.5,266.7,549.6,261.2z"/>
+            <path d="M614.3,261.3c15.9-0.1,31.7,0,47.6-0.1c0,4.1,0,8.1,0,12.2c-10.8,0-21.7,0-32.5,0c-0.1,7,0,14,0,21c10.3,0.1,20.5,0,30.8,0c0,4,0,8.1,0,12.1c-10.3,0.1-20.5,0-30.8,0.1c0,7.9,0,15.8,0,23.8c11.5,0,22.9,0,34.4,0c0,4.1,0,8.2,0,12.3c-16.5,0.1-32.9,0-49.3,0.1C614.2,315.6,614.4,288.5,614.3,261.3z"/>
+            <path d="M679.1,261.2c5,0,10,0,15,0c0,23,0,46,0,69c11.2,0,22.3,0,33.5,0c0,4.2,0,8.3,0,12.5c-16.2,0-32.3,0-48.5,0C679,315.6,679,288.4,679.1,261.2z"/>
+          </g>
+        </svg>
+      </div>
+      <button class="nav-arrow" id="navArrow" type="button" aria-label="Back to all issues">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 6l-6 6 6 6"/>
+          <path d="M8 12h13" opacity="0.7"/>
+        </svg>
+      </button>
+      <div class="nav-id__stack">
+        <div class="nav-id__top">
+          <button class="nav-back" id="navBack" type="button" aria-label="Back to all issues">All Issues</button>
+          <span class="sep nav-back-sep">/</span>
+          <strong>TSL-CAPEX-2024-Q3</strong>
+          <span class="sep nav-issue-sep">/</span>
+          <span class="nav-issue">VAR-047</span>
+        </div>
+        <div class="nav-id__sub">EAF Build · Port Talbot Capex</div>
+      </div>
+    </div>
+
+    <div class="nav-center">
+      <div class="doc-switch" role="tablist" aria-label="View">
+        <button data-view-target="financial" class="is-active" type="button">Financial</button>
+        <button data-view-target="contract" type="button">Contract</button>
+      </div>
+      <div class="defense-marker" aria-hidden="true">Defence Brief · Sealed</div>
+    </div>
+
+    <div class="nav-time" aria-label="Current context and time">
+      <div class="nav-time__cell nav-time__cell--review">
+        <svg class="nav-time__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21c0-4.418 3.582-8 8-8s8 3.582 8 8"/>
+        </svg>
+        <span class="nav-time__review-text">
+          <span>Board Review</span>
+          <span class="nav-time__sep">·</span>
+          <span id="countdown">2H 14M REMAINING</span>
+        </span>
+      </div>
+      <span class="nav-time__divider" aria-hidden="true"></span>
+      <div class="nav-time__cell nav-time__cell--clock">
+        <svg class="nav-time__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 16 14"/>
+        </svg>
+        <div class="nav-time__time-stack">
+          <span class="nav-time__time" id="liveTime">14:32 GMT</span>
+          <span class="nav-time__date" id="liveDate">28 APR 2026</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============== DOSSIER ============== -->
+  <main class="dossier" id="dossier">
+    <div class="dossier__inner">
+
+      <!-- ===================== OVERVIEW — ENTRY LAYER (issue map) ===================== -->
+      <article class="page page--overview" id="overview" aria-label="All issues">
+
+        <header class="overview-head">
+          <div class="overview-head__eyebrow" data-reveal="2">
+            <span>Active issues</span>
+            <span class="sep">·</span>
+            <span>Sorted by impact</span>
+          </div>
+          <h1 class="overview-head__title" data-reveal="3">
+            Six open variances. <em>One demands the board's attention now.</em>
+          </h1>
+        </header>
+
+        <!-- CRITICAL ISSUE — primary focus block, opens VAR-047 in Focus -->
+        <button class="crit-card" type="button"
+                data-open-focus data-issue-id="VAR-047"
+                aria-label="Open variance VAR-047 — Transformer delay"
+                data-reveal="4">
+
+          <span class="crit-card__urgency" id="critUrgency" aria-hidden="true">
+            <span class="glyph">⏱</span>
+            <span class="text">Board in 1H 31M</span>
+          </span>
+
+          <div class="crit-card__lede">
+            <span class="crit-card__stamp">
+              <span class="crit-card__stamp-dot"></span>
+              <span>Critical issue</span>
+              <span class="crit-card__stamp-sep">·</span>
+              <span>VAR-047</span>
+            </span>
+            <span class="crit-card__type">Variance</span>
+            <span class="crit-card__metric">
+              <span class="sign">▲</span>
+              <span class="currency">£</span>
+              <span class="value">89.4</span>
+              <span class="unit">M</span>
+            </span>
+          </div>
+
+          <div class="crit-card__body">
+            <h2 class="crit-card__title">Transformer delay</h2>
+            <span class="crit-card__impact">+3 week timeline impact</span>
+            <dl class="crit-card__meta">
+              <div><dt>Status</dt><dd>Approved NCE</dd></div>
+              <div><dt>Confidence</dt><dd>High</dd></div>
+              <div><dt>Owner</dt><dd>Project Ops</dd></div>
+            </dl>
+          </div>
+        </button>
+
+        <!-- SECONDARY ISSUES — minimal cards, sorted by impact desc -->
+        <section class="issue-section" data-reveal="5">
+          <header class="issue-section__head">
+            <span class="issue-section__title">Other open variances</span>
+            <span class="issue-section__count">5 issues</span>
+          </header>
+
+          <div class="issue-grid">
+
+            <button class="issue-card issue-card--high" type="button"
+                    data-open-focus data-issue-id="VAR-046"
+                    aria-label="Open variance VAR-046 — Logistics overrun">
+              <span class="issue-card__metric">
+                <span class="currency">£</span>
+                <span class="value">18.1</span>
+                <span class="unit">M</span>
+              </span>
+              <h3 class="issue-card__title">Logistics overrun</h3>
+              <div class="issue-card__foot">
+                <span class="issue-card__impact">+1 week impact</span>
+                <span class="issue-card__risk">High</span>
+              </div>
+            </button>
+
+            <button class="issue-card issue-card--high" type="button"
+                    data-open-focus data-issue-id="VAR-045"
+                    aria-label="Open variance VAR-045 — Contractor labour shortfall">
+              <span class="issue-card__metric">
+                <span class="currency">£</span>
+                <span class="value">12.6</span>
+                <span class="unit">M</span>
+              </span>
+              <h3 class="issue-card__title">Contractor labour shortfall</h3>
+              <div class="issue-card__foot">
+                <span class="issue-card__impact">+2 week impact</span>
+                <span class="issue-card__risk">High</span>
+              </div>
+            </button>
+
+            <button class="issue-card issue-card--medium" type="button"
+                    data-open-focus data-issue-id="VAR-044"
+                    aria-label="Open variance VAR-044 — Long-lead steel reroute">
+              <span class="issue-card__metric">
+                <span class="currency">£</span>
+                <span class="value">7.8</span>
+                <span class="unit">M</span>
+              </span>
+              <h3 class="issue-card__title">Long-lead steel reroute</h3>
+              <div class="issue-card__foot">
+                <span class="issue-card__impact">+1 week impact</span>
+                <span class="issue-card__risk">Medium</span>
+              </div>
+            </button>
+
+            <button class="issue-card issue-card--medium" type="button"
+                    data-open-focus data-issue-id="VAR-043"
+                    aria-label="Open variance VAR-043 — Permit re-issue">
+              <span class="issue-card__metric">
+                <span class="currency">£</span>
+                <span class="value">4.2</span>
+                <span class="unit">M</span>
+              </span>
+              <h3 class="issue-card__title">Permit re-issue</h3>
+              <div class="issue-card__foot">
+                <span class="issue-card__impact">Schedule slip risk</span>
+                <span class="issue-card__risk">Medium</span>
+              </div>
+            </button>
+
+            <button class="issue-card issue-card--low" type="button"
+                    data-open-focus data-issue-id="VAR-042"
+                    aria-label="Open variance VAR-042 — Substation cabling rework">
+              <span class="issue-card__metric">
+                <span class="currency">£</span>
+                <span class="value">2.1</span>
+                <span class="unit">M</span>
+              </span>
+              <h3 class="issue-card__title">Substation cabling rework</h3>
+              <div class="issue-card__foot">
+                <span class="issue-card__impact">+3 day impact</span>
+                <span class="issue-card__risk">Low</span>
+              </div>
+            </button>
+
+          </div>
+        </section>
+      </article>
+
+      <!-- ===================== FRONT — FIRST SCREEN ===================== -->
+      <article class="page page--front" aria-label="Variance decision">
+
+        <!-- KPI BAND -->
+        <section class="kpi-band">
+
+          <div data-reveal="2">
+            <span class="stamp">
+              <span class="stamp__dot"></span>
+              <span>APPROVED</span>
+              <span class="stamp__sep">·</span>
+              <span>NCE 047</span>
+              <span class="stamp__sep">·</span>
+              <span>NEC4 Cl. 60.1(1)</span>
+            </span>
+          </div>
+
+          <div class="kpi-axis">
+            <div class="metric" data-reveal="3">
+              <span class="metric__sign">▲</span>
+              <span class="metric__currency">£</span>
+              <span class="metric__value">89.4</span>
+              <span class="metric__unit">M</span>
+            </div>
+
+            <!-- Pipeline: stages of the capital programme, with disruption anchored at Procurement→Civils -->
+            <div class="pipeline" aria-hidden="true">
+              <svg class="pipeline__svg" viewBox="0 0 1200 80" preserveAspectRatio="none">
+                <line class="pipe-base" x1="0" y1="40" x2="1200" y2="40"/>
+                <g class="pipe-joints">
+                  <line x1="60"   y1="34" x2="60"   y2="46"/>
+                  <line x1="180"  y1="34" x2="180"  y2="46"/>
+                  <line x1="420"  y1="34" x2="420"  y2="46"/>
+                  <line x1="540"  y1="34" x2="540"  y2="46"/>
+                  <line x1="720"  y1="34" x2="720"  y2="46"/>
+                  <line x1="840"  y1="34" x2="840"  y2="46"/>
+                  <line x1="1020" y1="34" x2="1020" y2="46"/>
+                  <line x1="1140" y1="34" x2="1140" y2="46"/>
+                </g>
+                <g class="pipe-stage-ticks">
+                  <line class="is-break" x1="264" y1="26" x2="264" y2="54"/>
+                  <line x1="600" y1="28" x2="600" y2="52"/>
+                  <line x1="960" y1="28" x2="960" y2="52"/>
+                </g>
+                <line class="pipe-particles"        x1="0"   y1="40" x2="1200" y2="40"/>
+                <line class="pipe-particles pipe-particles--alt"   x1="0"   y1="40" x2="1200" y2="40"/>
+                <!-- Ember burst emanates from the disruption node, flowing downstream only -->
+                <line class="pipe-particles pipe-particles--burst" x1="264" y1="40" x2="1200" y2="40"/>
+              </svg>
+
+              <div class="pipe-stages">
+                <span class="pipe-stage pipe-stage--break" style="left: 11%;">Procurement</span>
+                <span class="pipe-stage" style="left: 36%;">Civils</span>
+                <span class="pipe-stage" style="left: 65%;">Commissioning</span>
+                <span class="pipe-stage" style="left: 90%;">Handover</span>
+              </div>
+
+              <div class="pipe-node">
+                <svg viewBox="-36 -36 72 72">
+                  <circle class="node-aura" r="22"/>
+                  <circle class="node-ring" r="10"/>
+                  <circle class="node-ping" r="6"/>
+                  <circle class="node-core" r="3"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-label" data-reveal="3">
+            <span class="metric-label__rule"></span>
+            <span>Variance against approved budget</span>
+            <span class="sep">·</span>
+            <span>Forecast at completion</span>
+            <span class="sep">·</span>
+            <span style="color: var(--ember);">+£89.4M</span>
+          </div>
+        </section>
+
+        <!-- BODY — 60/40 -->
+        <div class="body">
+
+          <!-- Reveal affordances: hover-rail, click-cue, keypress E.
+               .reveal-cue and .evidence-pin share the top-right slot — crossfade. -->
+          <div class="reveal-rail" id="revealRail" aria-hidden="true"></div>
+          <button class="reveal-cue" id="revealCue" type="button" aria-controls="dossier" data-reveal="9">
+            <span>Reveal evidence</span>
+            <span class="reveal-cue__key">E</span>
+          </button>
+          <button class="evidence-pin" id="evidencePin" type="button"
+                  aria-pressed="false" aria-label="Lock evidence view">
+            <svg class="evidence-pin__icon" viewBox="0 0 16 16" fill="none"
+                 stroke="currentColor" stroke-width="1.4"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="7" width="9" height="6" rx="1.2"/>
+              <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>
+            </svg>
+            <span class="evidence-pin__label">Pin</span>
+          </button>
+
+          <!-- LEFT: 3 BEATS + DECISION + CONSEQUENCE -->
+          <section class="left-col">
+            <ol class="beats">
+              <li class="beat" data-reveal="4">
+                <span class="beat__label">Origin</span>
+                <h3 class="beat__title view-financial">Transformer delay — supplier dependency.</h3>
+                <h3 class="beat__title view-contract">Supplier non-conformance against delivery programme.</h3>
+                <p class="beat__detail view-financial">Long-lead substation core held at Hitachi Energy UK · supplier ref SUP-04.</p>
+                <p class="beat__detail view-contract">Tier 1 contractor breach against agreed schedule · basis for compensation event.</p>
+              </li>
+              <li class="beat" data-reveal="5">
+                <span class="beat__label">Effect</span>
+                <h3 class="beat__title view-financial">+3 weeks · Q3 commissioning at risk.</h3>
+                <h3 class="beat__title view-contract">Compensation event raised — time &amp; cost recoverable.</h3>
+                <p class="beat__detail view-financial">Float erosion across substation civils. Recovery plan tabled · ref REC-12.</p>
+                <p class="beat__detail view-contract">NCE 047 quotation under assessment by Project Manager.</p>
+              </li>
+              <li class="beat beat--decision" data-reveal="6">
+                <span class="beat__label">Decision</span>
+                <h3 class="beat__title">Within contingency · <em>proceed</em>.</h3>
+                <p class="beat__detail">Recoverable at programme level. Approved under NCE 047 against NEC4 Clause 60.1(1).</p>
+              </li>
+            </ol>
+
+            <div class="decision-block" data-reveal="7">
+              <div class="decision-block__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+              </div>
+              <div class="decision-block__content">
+                <div class="decision-row">
+                  <span class="decision-row__label">Decision</span>
+                  <span class="decision-row__value">Within contingency. No escalation required.</span>
+                </div>
+                <div class="decision-row">
+                  <span class="decision-row__label">Action</span>
+                  <span class="decision-row__value">Proceed with NCE approval (Clause 60.1(1)).</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="consequence" data-reveal="8">
+              <div class="consequence__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18"/>
+                  <path d="M7 14l4-4 4 4 5-6"/>
+                </svg>
+              </div>
+              <div class="consequence__row">
+                <span class="consequence__head">If not approved</span>
+                <span class="consequence__item">Q3 slips to <strong>Q4</strong></span>
+                <span class="consequence__item">Additional exposure of <strong>£12 – 18M</strong></span>
+                <span class="consequence__item">Counterparty leverage on subsequent variations</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT: TRUST + FRAME + EVIDENCE -->
+          <aside class="right-col">
+
+            <section class="panel" data-reveal="6">
+              <div class="panel__title">Trust &amp; Provenance</div>
+              <div class="panel-row">
+                <span class="panel-row__label">Confidence</span>
+                <span class="panel-row__leader"></span>
+                <span class="panel-row__value confidence" data-tone="brass" aria-label="Confidence: high">
+                  <span class="confidence__meter" aria-hidden="true">
+                    <span class="confidence__bar is-on"></span>
+                    <span class="confidence__bar is-on"></span>
+                    <span class="confidence__bar confidence__bar--tip is-on"></span>
+                  </span>
+                  <span>High</span>
+                </span>
+              </div>
+              <div class="panel-row"><span class="panel-row__label">Last updated</span><span class="panel-row__leader"></span><span class="panel-row__value">10:32 AM</span></div>
+              <div class="panel-row"><span class="panel-row__label">Owner</span><span class="panel-row__leader"></span><span class="panel-row__value">Project Ops</span></div>
+              <div class="panel-row"><span class="panel-row__label">Source</span><span class="panel-row__leader"></span><span class="panel-row__value">SAP / P6 · 3 systems</span></div>
+            </section>
+
+            <section class="panel" data-reveal="7">
+              <div class="panel__title view-financial">Financial Frame</div>
+              <div class="panel__title view-contract">Contractual Frame</div>
+
+              <div class="view-financial">
+                <div class="panel-row"><span class="panel-row__label">EAC</span><span class="panel-row__leader"></span><span class="panel-row__value">£1.41B</span></div>
+                <div class="panel-row"><span class="panel-row__label">Approved</span><span class="panel-row__leader"></span><span class="panel-row__value">£1.32B</span></div>
+                <div class="panel-row"><span class="panel-row__label">Variance</span><span class="panel-row__leader"></span><span class="panel-row__value" data-tone="ember">+£89.4M</span></div>
+                <div class="panel-row"><span class="panel-row__label">CPI</span><span class="panel-row__leader"></span><span class="panel-row__value">0.93</span></div>
+                <div class="panel-row"><span class="panel-row__label">Threshold</span><span class="panel-row__leader"></span><span class="panel-row__value">86% used</span></div>
+              </div>
+
+              <div class="view-contract">
+                <div class="panel-row"><span class="panel-row__label">Form</span><span class="panel-row__leader"></span><span class="panel-row__value">NEC4 ECC</span></div>
+                <div class="panel-row"><span class="panel-row__label">Option</span><span class="panel-row__leader"></span><span class="panel-row__value">Option C</span></div>
+                <div class="panel-row"><span class="panel-row__label">Clause</span><span class="panel-row__leader"></span><span class="panel-row__value" data-tone="brass">60.1(1)</span></div>
+                <div class="panel-row"><span class="panel-row__label">Notified</span><span class="panel-row__leader"></span><span class="panel-row__value">12.04.26</span></div>
+                <div class="panel-row"><span class="panel-row__label">Status</span><span class="panel-row__leader"></span><span class="panel-row__value" data-tone="brass">Quoted</span></div>
+              </div>
+            </section>
+
+            <section class="evidence" id="evidence" data-reveal="8" tabindex="0" aria-label="Cost trace — hover or scroll to reveal">
+              <div class="panel__title-row">
+                <div class="panel__title">Cost Trace · Plan vs Actual</div>
+                <span class="evidence__hint">Lean in</span>
+              </div>
+
+              <svg class="trace__svg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-label="Cost trace">
+                <g class="graticule">
+                  <line x1="0" y1="100" x2="1200" y2="100"/>
+                  <line x1="0" y1="70"  x2="1200" y2="70"/>
+                  <line x1="0" y1="40"  x2="1200" y2="40"/>
+                </g>
+                <g class="graticule">
+                  <line x1="40"   y1="100" x2="40"   y2="110"/>
+                  <line x1="320"  y1="100" x2="320"  y2="113" stroke="var(--ember-soft)"/>
+                  <line x1="600"  y1="100" x2="600"  y2="110"/>
+                  <line x1="880"  y1="100" x2="880"  y2="110"/>
+                  <line x1="1160" y1="100" x2="1160" y2="110"/>
+                </g>
+                <line class="baseline" x1="0" y1="100" x2="1200" y2="100"/>
+                <path class="planned" d="M 40 78 L 1160 78"/>
+                <path class="actual"  d="M 40 78 L 300 78 C 318 78, 326 70, 332 56 L 360 38 L 1160 38"/>
+                <g class="notch-group">
+                  <line class="notch"        x1="320" y1="38" x2="320" y2="14"/>
+                  <line class="notch-leader" x1="320" y1="14" x2="430" y2="6"/>
+                  <text class="notch-label"  x="436"  y="10">WK 14 · TFR-DLY</text>
+                  <circle class="notch-pulse" cx="320" cy="38" r="2.5"/>
+                </g>
+              </svg>
+
+              <div class="trace__axis" aria-hidden="true">
+                <span>WK 12</span>
+                <span>WK 14 ▲</span>
+                <span>WK 16</span>
+                <span>WK 18</span>
+                <span>WK 20</span>
+              </div>
+
+              <div class="trace-legend">
+                <span><i></i>Planned</span>
+                <span><i class="is-actual"></i>Actual</span>
+              </div>
+            </section>
+
+            <div class="integrity-micro" data-reveal="9">
+              <div><span class="glyph">◆</span><strong>Integrity</strong> · SHA-256 4F8A…2C13</div>
+              <div><span class="glyph">◆</span>Cross-validated · Primavera P6 baseline rev. 11 · Last audit BDO 22.04.26</div>
+            </div>
+
+          </aside>
+
+        </div>
+
+      </article>
+
+      <!-- ===================== BACK — DEFENCE BRIEF (argument, not dashboard) ===================== -->
+      <article class="page page--back" aria-label="Defence brief">
+
+        <div class="defense-layout">
+
+          <!-- LEFT — Decision Authority: clause flowing into recommendation -->
+          <section class="authority">
+            <div class="authority__head">Decision Authority</div>
+
+            <div>
+              <div class="authority__clause-label">NEC4 · Clause 60.1(1) — Compensation Event</div>
+              <p class="authority__quote">The Project Manager gives an instruction changing the Scope, except a change made in order to accept a Defect, or a change to the Scope provided by the Contractor for its design which is made either at the Contractor’s request or to comply with other Scope provided by the Client.</p>
+            </div>
+
+            <div class="authority__bridge">— Therefore —</div>
+
+            <div>
+              <div class="authority__recommend-label">Recommendation</div>
+              <p class="authority__recommend-text">
+                Delay triggered cost variance through supplier dependency. <strong>Recoverable under Clause 60.1(1)</strong>, within authorised contingency envelope. Recommend acceptance of NCE 047 quotation pending Clause 62 assessment.
+              </p>
+            </div>
+          </section>
+
+          <!-- RIGHT — Decision Evidence: stacked, secondary, lower contrast -->
+          <aside class="evidence-stack">
+            <div class="evidence-stack__head">Decision Evidence</div>
+
+            <div class="evidence-stack__group">
+              <div class="evidence-stack__title">
+                <span>Variance Breakdown</span>
+                <em>£89.4M</em>
+              </div>
+              <ul class="evidence-list">
+                <li><span class="evidence-list__idx">01</span><span class="evidence-list__name">Transformer core · long-lead<span class="evidence-list__meta">3 wk</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">£42.6M</span></li>
+                <li><span class="evidence-list__idx">02</span><span class="evidence-list__name">Substation civils · float erosion<span class="evidence-list__meta">2 wk</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">£18.1M</span></li>
+                <li><span class="evidence-list__idx">03</span><span class="evidence-list__name">Commissioning labour · extended<span class="evidence-list__meta">3 wk</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">£14.7M</span></li>
+                <li><span class="evidence-list__idx">04</span><span class="evidence-list__name">Logistics &amp; storage · port surcharge</span><span class="evidence-list__leader"></span><span class="evidence-list__value">£8.9M</span></li>
+                <li><span class="evidence-list__idx">05</span><span class="evidence-list__name">Risk reserve allocation</span><span class="evidence-list__leader"></span><span class="evidence-list__value">£5.1M</span></li>
+                <li class="evidence-list__total"><span class="evidence-list__idx">Σ</span><span class="evidence-list__name">Total · NCE 047</span><span class="evidence-list__leader"></span><span class="evidence-list__value">£89.4M</span></li>
+              </ul>
+            </div>
+
+            <div class="evidence-stack__group">
+              <div class="evidence-stack__title">
+                <span>Approval Chain</span>
+                <em>4 of 4 signed</em>
+              </div>
+              <ul class="evidence-list">
+                <li><span class="evidence-list__idx">01</span><span class="evidence-list__name">A. Mehra<span class="evidence-list__meta">Project Manager</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">12.04.26</span></li>
+                <li><span class="evidence-list__idx">02</span><span class="evidence-list__name">R. Talwar<span class="evidence-list__meta">Commercial Lead</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">15.04.26</span></li>
+                <li><span class="evidence-list__idx">03</span><span class="evidence-list__name">S. Iyer<span class="evidence-list__meta">Finance · CFO</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">19.04.26</span></li>
+                <li><span class="evidence-list__idx">04</span><span class="evidence-list__name">P. Bhatia<span class="evidence-list__meta">Capital Programmes</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">25.04.26</span></li>
+              </ul>
+            </div>
+
+            <div class="evidence-stack__group">
+              <div class="evidence-stack__title">
+                <span>Counterparty</span>
+                <em>SUP-04</em>
+              </div>
+              <ul class="evidence-list">
+                <li><span class="evidence-list__idx">▸</span><span class="evidence-list__name">Hitachi Energy UK<span class="evidence-list__meta">Tier 1 Supplier</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">SUP-04</span></li>
+                <li><span class="evidence-list__idx">▸</span><span class="evidence-list__name">Notice issued<span class="evidence-list__meta">Recovery plan tabled</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">14.04.26</span></li>
+                <li><span class="evidence-list__idx">▸</span><span class="evidence-list__name">Recovery reference<span class="evidence-list__meta">Tracker</span></span><span class="evidence-list__leader"></span><span class="evidence-list__value">REC-12</span></li>
+              </ul>
+            </div>
+
+          </aside>
+        </div>
+
+      </article>
+
+    </div>
+  </main>
+
+  <!-- ============== STICKY ACTIONS ============== -->
+  <footer class="app-actions" data-reveal="10">
+    <div class="actor">
+      <span class="actor__rule" aria-hidden="true"></span>
+      <span class="actor__name">P. Bhatia</span>
+      <div class="actor__meta">
+        <span>Capital Programmes Director</span>
+        <span class="sep">·</span>
+        <span>Tata Steel UK</span>
+        <span class="sep">·</span>
+        <span>Signed 28.04.2026</span>
+      </div>
+    </div>
+
+    <div class="cta-group">
+      <button class="cta cta--ghost" type="button"><span>Export · PDF</span></button>
+      <button class="cta cta--primary" id="flipBtn" type="button" aria-controls="dossier">
+        <span class="cta__label cta__label--default">Open Defence Brief</span>
+        <span class="cta__label cta__label--alt">Return to Summary</span>
+        <span class="cta__glyph">→</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // -----------------------------------------------------------
+    // Progressive reveal
+    // -----------------------------------------------------------
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => document.body.classList.add('is-revealed'));
+    });
+
+    // -----------------------------------------------------------
+    // Page flip (Focus ⇆ Defence)
+    // -----------------------------------------------------------
+    const flipBtn = document.getElementById('flipBtn');
+    const flip = () => {
+      document.body.classList.toggle('is-flipped');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    flipBtn.addEventListener('click', flip);
+
+    // -----------------------------------------------------------
+    // Screen state machine (Overview ⇆ Focus). Defence is reached
+    // via the existing flip from Focus. Going back to Overview from
+    // Defence un-flips first.
+    // -----------------------------------------------------------
+    const setScreen = (screen) => {
+      if (screen === 'overview' && document.body.classList.contains('is-flipped')) {
+        document.body.classList.remove('is-flipped');
+      }
+      document.body.setAttribute('data-screen', screen);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const goBackToOverview = () => {
+      if (document.body.getAttribute('data-screen') !== 'overview') setScreen('overview');
+    };
+
+    const navBack = document.getElementById('navBack');
+    if (navBack) navBack.addEventListener('click', goBackToOverview);
+
+    const navArrow = document.getElementById('navArrow');
+    if (navArrow) navArrow.addEventListener('click', goBackToOverview);
+
+    document.querySelectorAll('[data-open-focus]').forEach((el) => {
+      el.addEventListener('click', () => setScreen('focus'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (document.body.classList.contains('is-flipped')) { flip(); return; }
+      if (document.body.getAttribute('data-screen') === 'focus') setScreen('overview');
+    });
+
+    // -----------------------------------------------------------
+    // Context switch
+    // -----------------------------------------------------------
+    document.querySelectorAll('[data-view-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-view-target');
+        document.body.setAttribute('data-view', target);
+        document.querySelectorAll('[data-view-target]').forEach(b =>
+          b.classList.toggle('is-active', b === btn)
+        );
+      });
+    });
+
+    // -----------------------------------------------------------
+    // Live time + countdown to a target board-review time
+    // -----------------------------------------------------------
+    const timeEl = document.getElementById('liveTime');
+    const dateEl = document.getElementById('liveDate');
+    const cdEl   = document.getElementById('countdown');
+    const critUrgencyText = document.querySelector('#critUrgency .text');
+
+    // Target: a fixed time 2h 14m from page load, simulating "Board Review begins in..."
+    const target = new Date(Date.now() + (2 * 60 + 14) * 60 * 1000);
+    // Below this threshold the meeting is "imminent" → countdown form.
+    // Above it → scheduled-time form (TODAY 02:00 PM).
+    const URGENT_WINDOW_MIN = 240;
+
+    const clockCell = document.querySelector('.nav-time__cell--clock');
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    let lastMinute = -1;
+
+    const formatScheduled = (d) => {
+      let h = d.getUTCHours();
+      const m = String(d.getUTCMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    };
+    const sameUTCDay = (a, b) =>
+      a.getUTCFullYear() === b.getUTCFullYear() &&
+      a.getUTCMonth() === b.getUTCMonth() &&
+      a.getUTCDate() === b.getUTCDate();
+
+    const tick = () => {
+      const d = new Date();
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const mm = String(d.getUTCMinutes()).padStart(2, '0');
+      timeEl.textContent = `${hh}:${mm} GMT`;
+
+      if (dateEl) {
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        dateEl.textContent = `${day} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+      }
+
+      const diff = Math.max(0, target - d);
+      const totalMin = Math.floor(diff / 60000);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+
+      let navText;
+      let critText;
+      if (totalMin <= URGENT_WINDOW_MIN) {
+        navText  = h > 0
+          ? `${h}H ${String(m).padStart(2, '0')}M REMAINING`
+          : `${m}M REMAINING`;
+        critText = h > 0
+          ? `Board in ${h}H ${String(m).padStart(2, '0')}M`
+          : `Board in ${m}M`;
+      } else {
+        const when = formatScheduled(target);
+        const dayLabel = sameUTCDay(d, target) ? 'Today' : 'Tomorrow';
+        navText  = `${dayLabel.toUpperCase()} ${when}`;
+        critText = `Review at ${when}`;
+      }
+      cdEl.textContent = navText;
+      if (critUrgencyText) critUrgencyText.textContent = critText;
+
+      // Subtle minute-tick — pulses the clock icon when the minute rolls over
+      if (clockCell && d.getUTCMinutes() !== lastMinute) {
+        lastMinute = d.getUTCMinutes();
+        clockCell.classList.remove('tick');
+        void clockCell.offsetWidth;
+        clockCell.classList.add('tick');
+      }
+    };
+    tick();
+    setInterval(tick, 1000);
+
+    // -----------------------------------------------------------
+    // Evidence layer — two independent states:
+    //   toggleOn  — set by reveal-cue / pin button / E key (persistent)
+    //   hoverOn   — set by hover on rail / right-col (transient, 400ms grace)
+    // Panel is visible whenever (toggleOn || hoverOn).
+    //
+    // Controls:
+    //   reveal-cue (visible only when hidden)  → opens pinned
+    //   pin button (visible only when section is visible):
+    //       not pinned → click pins
+    //       pinned     → click unpins + closes
+    //   E key:
+    //       hidden  → opens pinned
+    //       visible → closes everything
+    //   Esc → always closes everything
+    // -----------------------------------------------------------
+    const evidenceEl = document.getElementById('evidence');
+    const revealRail = document.getElementById('revealRail');
+    const revealCue  = document.getElementById('revealCue');
+    const evidencePin = document.getElementById('evidencePin');
+    const evidencePinLabel = evidencePin && evidencePin.querySelector('.evidence-pin__label');
+
+    let toggleOn = false;
+    let hoverOn  = false;
+    let hoverHideTimer;
+
+    const applyEvidence = () => {
+      const visible = toggleOn || hoverOn;
+      document.body.classList.toggle('is-evidence-revealed', visible);
+      if (evidenceEl) evidenceEl.classList.toggle('is-revealed', visible);
+      if (evidencePin) {
+        evidencePin.setAttribute('aria-pressed', toggleOn ? 'true' : 'false');
+        if (evidencePinLabel) evidencePinLabel.textContent = toggleOn ? 'Pinned' : 'Pin';
+      }
+    };
+
+    const setToggle = (on) => { toggleOn = on; applyEvidence(); };
+    const setHover  = (on) => { hoverOn  = on; applyEvidence(); };
+    const hideAll = () => {
+      clearTimeout(hoverHideTimer);
+      toggleOn = false; hoverOn = false;
+      applyEvidence();
+    };
+
+    // Pin toggles: lock if unlocked, unlock + close if locked
+    const togglePin = () => {
+      if (toggleOn) hideAll();
+      else setToggle(true);
+    };
+
+    const onHoverEnter = () => {
+      clearTimeout(hoverHideTimer);
+      setHover(true);
+    };
+    const onHoverLeave = () => {
+      clearTimeout(hoverHideTimer);
+      hoverHideTimer = setTimeout(() => setHover(false), 400);
+    };
+
+    // Treat the rail, the right-column panels, AND the pin button as one
+    // logical hover area — moving from panel to pin shouldn't kick off the
+    // hide timer (otherwise the pin would fade out before you could click it).
+    const hoverTargets = [
+      revealRail,
+      evidencePin,
+      ...document.querySelectorAll('.right-col')
+    ].filter(Boolean);
+    hoverTargets.forEach(el => {
+      el.addEventListener('mouseenter', onHoverEnter);
+      el.addEventListener('mouseleave', onHoverLeave);
+    });
+
+    // Reveal cue (only visible when hidden) → opens pinned
+    if (revealCue) {
+      revealCue.addEventListener('click', () => setToggle(true));
+    }
+
+    // Pin button → toggle pin state
+    if (evidencePin) {
+      evidencePin.addEventListener('click', togglePin);
+    }
+
+    // Keypress: E (hidden→open, visible→close); Esc → always close
+    document.addEventListener('keydown', (e) => {
+      if (document.body.classList.contains('is-flipped')) return;
+      if (e.key === 'e' || e.key === 'E') {
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        const visible = toggleOn || hoverOn;
+        if (visible) hideAll();
+        else setToggle(true);
+      }
+      if (e.key === 'Escape') hideAll();
+    });
+
+    // -----------------------------------------------------------
+    // Attention dwell
+    // -----------------------------------------------------------
+    let dwellTimer;
+    const setDwell = (state) => document.body.setAttribute('data-attention', state);
+    setDwell('idle');
+    document.addEventListener('mousemove', () => {
+      setDwell('dwell');
+      clearTimeout(dwellTimer);
+      dwellTimer = setTimeout(() => setDwell('idle'), 1400);
+    });
+  </script>
+</body>
+</html>
